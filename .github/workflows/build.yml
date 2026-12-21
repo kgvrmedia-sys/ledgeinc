@@ -1,0 +1,28 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          mkdir www
+          cp ledgeinc-prototype.html www/index.html
+          npm init -y
+          npm install @capacitor/core@9 @capacitor/android@9
+          npm install -D @capacitor/cli@9
+          npx cap init LedgeInc com.kgvr.ledgeinc --web-dir www
+          npx cap add android
+          cd android
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v5
+        with:
+          name: LedgeInc-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
