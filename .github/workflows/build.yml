@@ -1,28 +1,57 @@
-name: Build APK
-on: [push, workflow_dispatch]
+name: LedgeInc Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
 jobs:
-  apk:
+  test:
+    name: TypeScript tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 24
-      - uses: actions/setup-java@v5
+          node-version: '22.18'
+      - name: Run tests
+        run: node --test *.test.ts
+
+  build-apk:
+    name: Build APK
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          distribution: temurin
-          java-version: 21
-      - run: |
-          mkdir www
-          cp ledgeinc-prototype.html www/index.html
-          npm init -y
-          npm install @capacitor/core@9 @capacitor/android@9
-          npm install -D @capacitor/cli@9
-          npx cap init LedgeInc com.kgvr.ledgeinc --web-dir www
-          npx cap add android
-          cd android
-          ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v5
+          node-version: '22.18'
+      - uses: actions/setup-java@v4
         with:
-          name: LedgeInc-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          distribution: 'temurin'
+          java-version: '17'
+
+      # UNCOMMENT ONE OF THESE OPTIONS (delete the other two).
+
+      # Option A: Capacitor
+      # - run: npm install
+      # - run: npx cap sync android
+      # - run: cd android && ./gradlew assembleDebug
+
+      # Option B: Custom WebView wrapper (Gradle project in ./android)
+      # - run: npx tsc --project tsconfig.json
+      # - run: cp dist/*.js android/app/src/main/assets/
+      # - run: cd android && ./gradlew assembleDebug
+
+      # Option C: React Native
+      # - run: npm install
+      # - run: npx react-native build-android --mode=release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ledgeinc-apk
+          path: android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: warn
