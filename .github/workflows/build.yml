@@ -10,167 +10,41 @@ jobs:
     name: TypeScript tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Run tests
-        run: node --test *.test.ts
+      - run: node --test *.test.ts
 
   build-apk:
     name: Build APK
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v5
 
-      - name: Prepare Android WebView wrapper
+      - name: Assemble Android project
         run: |
-          mkdir -p android/app/src/main/java/com/kgvr/ledgeinc
-          mkdir -p android/app/src/main/res/values
-          mkdir -p android/app/src/main/res/mipmap-hdpi
           mkdir -p android/app/src/main/assets
-          mkdir -p android/gradle/wrapper
-
-          # Copy the HTML into Android assets
           cp ledgeinc-prototype.html android/app/src/main/assets/index.html
-
-          # Copy logo as launcher icon if present
-          if [ -f logo.png ]; then
-            cp logo.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png
-          fi
-
-          # --- Root build.gradle ---
-          cat > android/build.gradle <<'EOF'
-          buildscript {
-              repositories { google(); mavenCentral() }
-              dependencies {
-                  classpath 'com.android.tools.build:gradle:8.2.2'
-              }
-          }
-          allprojects {
-              repositories { google(); mavenCentral() }
-          }
-          EOF
-
-          # --- settings.gradle ---
-          cat > android/settings.gradle <<'EOF'
-          include ':app'
-          rootProject.name = "LedgeInc"
-          EOF
-
-          # --- gradle.properties ---
-          cat > android/gradle.properties <<'EOF'
-          org.gradle.jvmargs=-Xmx2048m
-          android.useAndroidX=true
-          EOF
-
-          # --- Gradle wrapper properties ---
-          cat > android/gradle/wrapper/gradle-wrapper.properties <<'EOF'
-          distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-bin.zip
-          distributionBase=GRADLE_USER_HOME
-          distributionPath=wrapper/dists
-          zipStoreBase=GRADLE_USER_HOME
-          zipStorePath=wrapper/dists
-          EOF
-
-          # --- App build.gradle ---
-          cat > android/app/build.gradle <<'EOF'
-          apply plugin: 'com.android.application'
-
-          android {
-              namespace 'com.kgvr.ledgeinc'
-              compileSdk 34
-
-              defaultConfig {
-                  applicationId "com.kgvr.ledgeinc"
-                  minSdk 24
-                  targetSdk 34
-                  versionCode 1
-                  versionName "0.1.0"
-              }
-
-              buildTypes {
-                  debug {
-                      minifyEnabled false
-                  }
-                  release {
-                      minifyEnabled false
-                      signingConfig signingConfigs.debug
-                  }
-              }
-          }
-          EOF
-
-          # --- AndroidManifest.xml ---
-          cat > android/app/src/main/AndroidManifest.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <application
-                  android:allowBackup="true"
-                  android:label="LedgeInc"
-                  android:icon="@mipmap/ic_launcher"
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true"
-                      android:configChanges="orientation|screenSize|keyboardHidden">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-
-          # --- MainActivity.java (WebView shell) ---
-          cat > android/app/src/main/java/com/kgvr/ledgeinc/MainActivity.java <<'EOF'
-          package com.kgvr.ledgeinc;
-
-          import android.app.Activity;
-          import android.os.Bundle;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-
-          public class MainActivity extends Activity {
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  WebView web = new WebView(this);
-                  WebSettings s = web.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  s.setAllowFileAccess(true);
-                  s.setLoadWithOverviewMode(true);
-                  s.setUseWideViewPort(true);
-                  web.setWebViewClient(new WebViewClient());
-                  web.loadUrl("file:///android_asset/index.html");
-                  setContentView(web);
-              }
-          }
-          EOF
-
-      - name: Generate Gradle wrapper
-        run: |
-          cd android
-          gradle wrapper --gradle-version 8.4
+          cp -r android-template/* android/
+          if [ -f logo.png ]; then cp logo.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png; fi
 
       - name: Build Debug APK
         run: |
           cd android
+          gradle wrapper --gradle-version 8.4
           ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: ledgeinc-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
