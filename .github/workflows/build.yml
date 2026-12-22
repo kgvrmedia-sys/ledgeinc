@@ -22,27 +22,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-
       - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
-
       - uses: gradle/actions/setup-gradle@v5
-
-      - name: Assemble Android project
-        run: |
-          mkdir -p android/app/src/main/assets
-          cp ledgeinc-prototype.html android/app/src/main/assets/index.html
-          cp -r android-template/* android/
-          if [ -f logo.png ]; then cp logo.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png; fi
-
-      - name: Build Debug APK
-        run: |
-          cd android
-          gradle wrapper --gradle-version 8.4
-          ./gradlew assembleDebug --no-daemon
-
+      - name: Make Android project
+        run: node make-android.mjs
+      - name: Build APK
+        run: cd android && gradle wrapper --gradle-version 8.4 && ./gradlew assembleDebug --no-daemon
       - name: Upload APK
         uses: actions/upload-artifact@v5
         with:
