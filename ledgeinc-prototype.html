@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LedgeInc. prototype</title>
-<meta name="claude:search" content="Interactive mobile UI prototype of LedgeInc., a business and economic simulation. Monochrome dashboard with a wealth chart, a spinning four-dot menu that opens navigation pills, expandable menus and a rotating quick-action button. All figures are sample data.">
+<meta name="claude:search" content="Interactive mobile UI prototype of LedgeInc., a business and economic simulation. Live UK economy module, pan/zoom London district map with realistic boundary and Thames, ~2,300 procedural restaurants, and food market module.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff;--soft:#f4f4f5;--ink:#000;--mid:#6b6e73;--line:#e3e4e6;--graph:#2b2d31;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -71,32 +71,124 @@ nav{overflow:hidden;touch-action:none;overscroll-behavior:none;grid-template-col
 .tile:not(.full){height:170px;overflow:hidden;cursor:pointer;-webkit-mask:linear-gradient(#000 70%,#0006)}
 .tile:not(.full)>:not(h2){pointer-events:none}.tile:not(.full) .row{flex-direction:column;gap:0;padding:6px 0;font-size:13px}.tile:not(.full) .row span:last-child{text-align:left}.tile:not(.full) .row svg{display:none}
 .grid>.tile.full{grid-column:1/-1}
+.screen{animation:in .35s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.more{transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}.chips button,.lbtn,.row,.lrow{transition:background .2s,color .2s,translate .15s,opacity .2s}.lbtn:active{translate:0 3px}.lrow:active,.row:active{opacity:.55}
+nav{gap:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 94px)}nav a{padding:11px 14px}
+nav h3{grid-column:1/-1;color:#fff;font-size:12px;margin:4px 8px 0;opacity:0;transition:opacity .2s}nav.on h3{opacity:1}
+@media(max-height:640px){nav{overflow-y:auto;touch-action:pan-y}}
+#lmap{display:block;width:100%;height:auto;aspect-ratio:54/42;background:#fff;border-radius:20px;touch-action:none;user-select:none;box-shadow:0 10px 24px -8px #0003;font-family:inherit}
+#lmap *{stroke-width:0}#lmap text{fill:#000;stroke:#fff;paint-order:stroke;text-anchor:middle;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* London simulator */
+.lwrap{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.lsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lstat{background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 1px 2px #0002,0 6px 16px -8px #0003;min-width:0}
+.lstat b{display:block;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lstat small{font-size:11px;line-height:1.25;display:block}
+.lcontrols{display:flex;gap:6px;flex-wrap:wrap}
+.lbtn{padding:8px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.lbtn.on{background:#0f5c3a;color:#fff;border-color:#0f5c3a}
+.lrow{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;width:100%;text-align:left;background:none}
+.lrow span:last-child{text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0}
+.lrow small{font-size:11px}
+.venue{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.venue:last-child{border-bottom:0}
+.venue small{font-size:11px;line-height:1.3}
+.venue span:last-child{text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0}
+.badge{display:inline-block;padding:2px 6px;border-radius:99px;font-size:10px;background:#e8f3ee;color:#0f5c3a}
+.badge.dist{background:#fde7c8;color:#7a4b00}
+.badge.closed{background:#f5d0d0;color:#8a1f1f}
+
+/* Food market */
+.fmtable{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.fmtable th{text-align:left;color:var(--mid);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.fmtable td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.fmtable td:first-child{font-weight:600}
+.fm-toolbar{display:flex;gap:8px;margin:8px 0}
+.fm-toolbar input,.fm-toolbar select{flex:1;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+.fm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fm-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mid)}
+.fm-grid input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px}
+.fm-btn{margin-top:10px;padding:12px;border-radius:12px;background:var(--graph);color:#fff;width:100%}
+.fm-result{margin-top:10px;padding:10px;border-radius:10px;background:var(--soft);font-weight:600;font-size:13px}
 </style></head><body>
 <div class="app"><header><b>LedgeInc.</b><small>Sample data</small></header><main id="view"></main></div>
 <div class="scrim" id="scrim"></div><nav id="drawer" aria-label="Main"></nav><button id="menu" aria-label="Menu" aria-expanded="false"></button>
 <div id="acts"></div><button class="fab" id="time" aria-label="Time controls" aria-expanded="false"></button><button class="fab" id="fab" aria-label="Quick actions" aria-expanded="false"></button>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="st"><h2 id="st" style="margin:0"></h2><p id="sp"></p><div id="sx"></div><button id="close">Close</button></div>
+<script src="market-data.js"></script>
+<script src="market-bundle.js"></script>
 <script>
-/* ---- Data layer: sample values only. Replace with the simulation adapter. ---- */
+/* ---- LIVE UK ECONOMY ENGINE (Brief 02) ---- */
+const SCALE = 10n ** 12n;
+const SEED_GBR = {
+  id:'GBR', name:'United Kingdom', region:'England', city:'London', currency:'GBP', symbol:'£',
+  population:69000000, populationEngland:57000000, populationLondon:9000000,
+  gdpNominalMinor:350000000000000, gdpGrowth:0.015,
+  cpiIndex:100.0, inflation:0.032, foodCpiInflation:0.048, unemployment:0.044,
+  policyRate:0.040, neutralRate:0.0275, taylorAlpha:0.5, taylorBeta:0.5, inflationTarget:0.020,
+  govtDebtGdpRatio:1.00, govtPrimaryDeficitGdpRatio:0.035, giltYield10y:0.0539,
+  minimumWage:{ nationalLivingWage21Plus:12.21, age18to20:10.00, age16to17:7.55, apprentice:7.55 },
+  taxRules:{
+    vat:{standard:0.20,reduced:0.05,zero:0.00,restaurantEatIn:0.20,restaurantColdTakeaway:0.00},
+    corporationTax:{main:0.25,small:0.19,smallThreshold:50000,mainThreshold:250000},
+    employerNic:{rate:0.15,threshold:5000}
+  }
+};
+const toScaled=n=>BigInt(Math.round(n*1e12));
+class Country{
+  constructor(seed){
+    this.seed=seed;
+    this._policyRate=toScaled(seed.policyRate);
+    this._pendingPolicyRate=null;
+    this._inflation=toScaled(seed.inflation);
+    this._cpiIndex=toScaled(seed.cpiIndex);
+    this._unemployment=toScaled(seed.unemployment);
+    this._neutral=toScaled(seed.neutralRate);
+    this._alpha=toScaled(seed.taylorAlpha);
+    this._beta=toScaled(seed.taylorBeta);
+    this._target=toScaled(seed.inflationTarget);
+    this.tick=0;
+  }
+  step(){
+    if(this._pendingPolicyRate!==null){this._policyRate=this._pendingPolicyRate;this._pendingPolicyRate=null;}
+    const gap=this._inflation-this._target;
+    const raw=this._neutral+(this._alpha*gap)/SCALE+(this._beta*0n);
+    const floored=raw<0n?0n:raw;
+    const BP=100_000_000n;
+    this._pendingPolicyRate=((floored+BP/2n)/BP)*BP;
+    const deltaPerTick=toScaled(this.seed.inflation)/8760n;
+    this._cpiIndex=(this._cpiIndex*(SCALE+deltaPerTick))/SCALE;
+    this.tick++;
+  }
+  policyRatePct(){return Number(this._policyRate)/1e12*100;}
+  inflationPct(){return Number(this._inflation)/1e12*100;}
+  cpiIndexNum(){return Number(this._cpiIndex)/1e12;}
+  unemploymentPct(){return Number(this._unemployment)/1e12*100;}
+  taxRates(){const t=this.seed.taxRules;return{vatStandard:t.vat.standard*100,vatEatIn:t.vat.restaurantEatIn*100,corpMain:t.corporationTax.main*100,corpSmall:t.corporationTax.small*100,nicRate:t.employerNic.rate*100,nicThreshold:t.employerNic.threshold,minWage:this.seed.minimumWage.nationalLivingWage21Plus};}
+}
+
+/* ---- Data layer ---- */
 const source={
  wealth:{total:48250,cash:12400,invest:21850,business:14000},
  history:{'1M':[45,45.6,45.2,46.8,47.1,48.25],'6M':[38,40,39,43,46,48.25],'1Y':[30,33,37,36,42,48.25]},
  activity:[['Share purchase','−1,200'],['Store sales','+860'],['Supplier payment','−430']],
- briefing:[['Interest rates','Central bank holds rate'],['Labour market','Retail hiring rises']],
- countries:{GBR:{name:'United Kingdom',region:'England',city:'London',gdp:'£3.5T',gdpGrowth:'+1.5%',inflation:'3.2%',unemployment:'4.4%',policyRate:'4.00%',debtGdp:'100%',corpTax:'25% / 19% small',vat:'20%',minWage:'£12.21/hr'}}
+ briefing:[['Interest rates','Central bank holds rate'],['Labour market','Retail hiring rises']]
 };
 /* ---- Presentation ---- */
 const I={menu:'M4 7h16M4 12h16M4 17h10',plus:'M12 5v14M5 12h14',down:'M6 9l6 6 6-6',Overview:'M4 11l8-7 8 7v9H4z','My Business':'M4 8h16v12H4zM9 8V4h6v4',Markets:'M4 17l5-6 4 3 7-8',Finance:'M3 9l9-5 9 5zM6 11v7M12 11v7M18 11v7M3 20h18',World:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c4 5 4 13 0 18M12 3c-4 5-4 13 0 18',Assets:'M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8','Editor Mode':'M4 20l4-1L19 8l-3-3L5 16z',News:'M4 5h16v14H4zM8 9h8M8 13h8',Profile:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c2-6 14-6 16 0',Settings:'M4 7h16M4 17h16M9 4v6M15 14v6'};
-Object.assign(I,{Time:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',Advance:'M5 5l8 7-8 7zM18 5v14',Speed:'M4 18a8 8 0 1116 0M12 18l4-5',Pause:'M8 5v14M16 5v14',Resume:'M7 5l12 7-12 7z',Countries:'M3 6h18v12H3zM3 12h18M9 6v12'});
+Object.assign(I,{Time:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',Advance:'M5 5l8 7-8 7zM18 5v14',Speed:'M4 18a8 8 0 1116 0M12 18l4-5',Pause:'M8 5v14M16 5v14',Resume:'M7 5l12 7-12 7z',Countries:'M3 6h18v12H3zM3 12h18M9 6v12',London:'M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9a2 2 0 110-4 2 2 0 010 4z','Food Market':'M4 6h16v12H4zM8 10h8M8 14h5'});
 let hour=9,paused=true,speed=1;
 const clock=()=>`${new Date(Date.UTC(2026,0,1,hour)).toLocaleString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}, ${paused?'paused':speed+'×'}`;
-const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]||I.Overview}"/></svg>`;
 const money=n=>'$'+n.toLocaleString('en-US');
 const row=(a,b)=>`<div class="row"><span>${a}</span><span>${b}</span></div>`;
 const group=(t,items)=>`<button class="row" data-x aria-expanded="false"><span>${t}</span>${icon('down')}</button><div class="more"><div>${items.map(i=>row(i,'<small>Not built yet</small>')).join('')}</div></div>`;
 const pages={
 Countries:null,
+London:null,
+'Food Market':null,
  'My Business':['Companies',['Operations','Employees','Suppliers','Sales'],'Ownership',['Subsidiaries','Acquisitions']],
  Markets:['Stock markets',['Listed companies','Watchlist'],'Industries',['Industry directory']],
  Finance:['Banking',['Accounts','Loans'],'Records',['Financial statements','Taxes','Insurance']],
@@ -117,12 +209,479 @@ function overview(){const w=source.wealth;return `<div class="card" style="margi
 <h2>World briefing</h2><div class="card">${source.briefing.map(a=>row(a[0],`<small>${a[1]}</small>`)).join('')}</div>`}
 const $=id=>document.getElementById(id);
 const route=()=>{const n=decodeURIComponent(location.hash.slice(1)).replace(/-/g,' ');return pages[n]!==undefined?n:'Overview'};
+
+/* ---- COUNTRIES LIVE ---- */
+let liveCountry=null, liveCountryTimer=null;
+function initLiveCountry(){
+  if(liveCountry)return;
+  liveCountry=new Country(SEED_GBR);
+  liveCountryTimer=setInterval(()=>{liveCountry.step();const root=document.getElementById('countries-live');if(root)root.innerHTML=countriesLiveInner();},2000);
+}
+function countriesLiveInner(){
+  const c=liveCountry||new Country(SEED_GBR), r=c.taxRates();
+  return `
+  <div class="lsum" style="margin-top:12px">
+    <div class="lstat"><b>${c.policyRatePct().toFixed(2)}%</b><small>policy rate</small></div>
+    <div class="lstat"><b>${c.inflationPct().toFixed(2)}%</b><small>inflation</small></div>
+    <div class="lstat"><b>${c.unemploymentPct().toFixed(2)}%</b><small>unemployment</small></div>
+    <div class="lstat"><b>${c.cpiIndexNum().toFixed(2)}</b><small>CPI index</small></div>
+    <div class="lstat"><b>${c.tick.toLocaleString()}</b><small>sim ticks</small></div>
+    <div class="lstat"><b>${r.vatStandard.toFixed(0)}%</b><small>VAT standard</small></div>
+  </div>
+  <div class="card" style="padding:6px 18px;margin-top:12px">
+    ${row('Country',c.seed.name)}
+    ${row('Region / City',c.seed.region+' / '+c.seed.city)}
+    ${row('Population',c.seed.population.toLocaleString())}
+    ${row('GDP (nominal)','£'+(c.seed.gdpNominalMinor/100/1e12).toFixed(2)+'T')}
+    ${row('GDP growth',(c.seed.gdpGrowth*100).toFixed(1)+'%')}
+    ${row('Corporation tax',r.corpMain.toFixed(0)+'% / '+r.corpSmall.toFixed(0)+'% small')}
+    ${row('VAT (restaurant eat-in)',r.vatEatIn.toFixed(0)+'%')}
+    ${row('Employer NIC',r.nicRate.toFixed(0)+'% above £'+r.nicThreshold.toLocaleString())}
+    ${row('Minimum wage (21+)','£'+r.minWage.toFixed(2)+'/hr')}
+    ${row('10y gilt yield',(c.seed.giltYield10y*100).toFixed(2)+'%')}
+    ${row('Debt / GDP',(c.seed.govtDebtGdpRatio*100).toFixed(0)+'%')}
+  </div>
+  <p style="font-size:11px;color:var(--mid);margin-top:12px">Live from the UK country module (Brief 02). Updates every 2s: Taylor rule sets policy rate, CPI index advances, inflation computed from the index.</p>`;
+}
+function countriesHTML(){return `<div id="countries-live">${countriesLiveInner()}</div>`;}
+
+/* ---- LONDON SIMULATOR ---- */
+const ZONE_DATA=[
+{n:'Soho',b:'Westminster',pc:'W1D',x:50,y:46,pop:6,off:8,tour:9,night:10,foot:10,rent:85,weight:35,vac:8},
+{n:'Covent Garden',b:'Westminster',pc:'WC2E',x:52,y:47,pop:5,off:6,tour:10,night:8,foot:10,rent:95,weight:28,vac:7},
+{n:'Mayfair',b:'Westminster',pc:'W1K',x:48,y:45,pop:3,off:9,tour:7,night:7,foot:8,rent:115,weight:24,vac:9},
+{n:'Marylebone',b:'Westminster',pc:'W1U',x:46,y:42,pop:6,off:7,tour:5,night:5,foot:7,rent:75,weight:16,vac:8},
+{n:'Fitzrovia',b:'Camden',pc:'W1T',x:49,y:42,pop:5,off:8,tour:4,night:6,foot:7,rent:70,weight:14,vac:8},
+{n:'Westminster / Whitehall',b:'Westminster',pc:'SW1A',x:49,y:49,pop:5,off:9,tour:9,night:4,foot:8,rent:75,weight:14,vac:9},
+{n:'Victoria',b:'Westminster',pc:'SW1E',x:48,y:51,pop:4,off:8,tour:5,night:3,foot:7,rent:65,weight:12,vac:8},
+{n:'Pimlico',b:'Westminster',pc:'SW1V',x:46,y:53,pop:5,off:2,tour:3,night:3,foot:5,rent:48,weight:8,vac:8},
+{n:'Belgravia',b:'Westminster',pc:'SW1X',x:45,y:49,pop:3,off:3,tour:4,night:2,foot:5,rent:85,weight:8,vac:10},
+{n:'Knightsbridge',b:'Kensington & Chelsea',pc:'SW1X',x:44,y:48,pop:3,off:3,tour:6,night:3,foot:7,rent:110,weight:10,vac:9},
+{n:'Notting Hill',b:'Kensington & Chelsea',pc:'W11',x:39,y:46,pop:7,off:2,tour:6,night:6,foot:8,rent:62,weight:16,vac:7},
+{n:'Kensington High St',b:'Kensington & Chelsea',pc:'W8',x:41,y:50,pop:5,off:3,tour:5,night:4,foot:7,rent:70,weight:12,vac:9},
+{n:'Chelsea King\'s Rd',b:'Kensington & Chelsea',pc:'SW3',x:42,y:52,pop:6,off:3,tour:6,night:6,foot:8,rent:80,weight:18,vac:8},
+{n:'Fulham',b:'Hammersmith & Fulham',pc:'SW6',x:38,y:54,pop:7,off:3,tour:3,night:5,foot:6,rent:45,weight:12,vac:9},
+{n:'Hammersmith',b:'Hammersmith & Fulham',pc:'W6',x:35,y:50,pop:7,off:5,tour:3,night:5,foot:7,rent:42,weight:14,vac:10},
+{n:'Shepherd\'s Bush',b:'Hammersmith & Fulham',pc:'W12',x:36,y:47,pop:7,off:4,tour:4,night:5,foot:8,rent:40,weight:14,vac:8},
+{n:'Acton',b:'Ealing',pc:'W3',x:31,y:47,pop:7,off:2,tour:2,night:3,foot:5,rent:30,weight:8,vac:9},
+{n:'Ealing Broadway',b:'Ealing',pc:'W5',x:28,y:48,pop:7,off:4,tour:3,night:4,foot:6,rent:32,weight:12,vac:10},
+{n:'Chiswick',b:'Hounslow',pc:'W4',x:31,y:52,pop:6,off:2,tour:2,night:4,foot:5,rent:36,weight:8,vac:8},
+{n:'Paddington',b:'Westminster',pc:'W2',x:44,y:43,pop:6,off:7,tour:5,night:4,foot:7,rent:55,weight:12,vac:9},
+{n:'Bayswater',b:'Westminster',pc:'W2',x:42,y:44,pop:7,off:3,tour:5,night:5,foot:6,rent:45,weight:10,vac:8},
+{n:'Edgware Road',b:'Westminster',pc:'W2',x:44,y:42,pop:6,off:3,tour:4,night:5,foot:6,rent:42,weight:8,vac:9},
+{n:'Camden Town',b:'Camden',pc:'NW1',x:48,y:38,pop:7,off:4,tour:7,night:9,foot:8,rent:48,weight:18,vac:9},
+{n:'Kentish Town',b:'Camden',pc:'NW5',x:48,y:35,pop:6,off:2,tour:2,night:4,foot:5,rent:34,weight:6,vac:8},
+{n:'King\'s Cross',b:'Camden',pc:'N1C',x:51,y:39,pop:4,off:8,tour:4,night:5,foot:8,rent:58,weight:14,vac:9},
+{n:'Islington / Angel',b:'Islington',pc:'N1',x:52,y:42,pop:7,off:4,tour:3,night:7,foot:7,rent:50,weight:16,vac:8},
+{n:'Highbury & Finsbury Park',b:'Islington',pc:'N4',x:52,y:36,pop:7,off:2,tour:2,night:4,foot:5,rent:32,weight:8,vac:9},
+{n:'Crouch End',b:'Haringey',pc:'N8',x:50,y:31,pop:6,off:1,tour:1,night:3,foot:4,rent:30,weight:5,vac:8},
+{n:'Muswell Hill',b:'Haringey',pc:'N10',x:49,y:28,pop:5,off:1,tour:1,night:2,foot:4,rent:32,weight:4,vac:8},
+{n:'Wood Green',b:'Haringey',pc:'N22',x:52,y:32,pop:7,off:2,tour:2,night:5,foot:6,rent:26,weight:7,vac:11},
+{n:'Tottenham',b:'Haringey',pc:'N15',x:53,y:30,pop:8,off:2,tour:1,night:4,foot:5,rent:22,weight:6,vac:12},
+{n:'Walthamstow',b:'Waltham Forest',pc:'E17',x:57,y:35,pop:8,off:2,tour:2,night:4,foot:6,rent:28,weight:8,vac:10},
+{n:'Leyton / Leytonstone',b:'Waltham Forest',pc:'E10',x:58,y:39,pop:7,off:1,tour:1,night:3,foot:4,rent:24,weight:5,vac:10},
+{n:'Edmonton / Enfield',b:'Enfield',pc:'N9',x:52,y:26,pop:8,off:2,tour:1,night:3,foot:4,rent:22,weight:7,vac:12},
+{n:'Barnet / High Barnet',b:'Barnet',pc:'EN5',x:47,y:24,pop:6,off:2,tour:1,night:2,foot:4,rent:26,weight:5,vac:8},
+{n:'Finchley',b:'Barnet',pc:'N3',x:45,y:29,pop:6,off:2,tour:1,night:3,foot:4,rent:28,weight:5,vac:8},
+{n:'Wembley',b:'Brent',pc:'HA9',x:39,y:37,pop:8,off:3,tour:4,night:4,foot:7,rent:28,weight:9,vac:12},
+{n:'Harrow',b:'Harrow',pc:'HA1',x:34,y:33,pop:8,off:3,tour:2,night:4,foot:5,rent:26,weight:8,vac:10},
+{n:'Kilburn',b:'Brent',pc:'NW6',x:43,y:36,pop:7,off:2,tour:1,night:4,foot:5,rent:26,weight:6,vac:10},
+{n:'Willesden',b:'Brent',pc:'NW10',x:40,y:39,pop:7,off:1,tour:1,night:3,foot:4,rent:22,weight:5,vac:11},
+{n:'Shoreditch / Hoxton',b:'Hackney',pc:'EC2A',x:57,y:44,pop:6,off:8,tour:4,night:9,foot:8,rent:52,weight:20,vac:9},
+{n:'Dalston / Stoke Newington',b:'Hackney',pc:'E8',x:55,y:40,pop:7,off:2,tour:2,night:8,foot:6,rent:34,weight:12,vac:9},
+{n:'Hackney Central',b:'Hackney',pc:'E8',x:58,y:41,pop:7,off:2,tour:2,night:6,foot:6,rent:36,weight:10,vac:9},
+{n:'Bethnal Green',b:'Tower Hamlets',pc:'E2',x:58,y:45,pop:7,off:3,tour:2,night:5,foot:5,rent:32,weight:8,vac:10},
+{n:'Whitechapel',b:'Tower Hamlets',pc:'E1',x:58,y:47,pop:8,off:4,tour:3,night:5,foot:6,rent:30,weight:10,vac:11},
+{n:'Spitalfields / Brick Lane',b:'Tower Hamlets',pc:'E1',x:57,y:46,pop:6,off:5,tour:6,night:7,foot:8,rent:40,weight:16,vac:9},
+{n:'Canary Wharf',b:'Tower Hamlets',pc:'E14',x:65,y:49,pop:3,off:10,tour:2,night:4,foot:8,rent:58,weight:14,vac:10},
+{n:'Poplar / Isle of Dogs',b:'Tower Hamlets',pc:'E14',x:63,y:51,pop:6,off:4,tour:1,night:2,foot:4,rent:30,weight:6,vac:11},
+{n:'Mile End / Bow',b:'Tower Hamlets',pc:'E3',x:60,y:45,pop:7,off:2,tour:1,night:3,foot:4,rent:26,weight:5,vac:10},
+{n:'Stratford',b:'Newham',pc:'E15',x:67,y:43,pop:8,off:4,tour:3,night:5,foot:9,rent:30,weight:14,vac:11},
+{n:'Royal Docks',b:'Newham',pc:'E16',x:68,y:48,pop:5,off:3,tour:2,night:2,foot:4,rent:24,weight:4,vac:12},
+{n:'East Ham',b:'Newham',pc:'E6',x:69,y:47,pop:8,off:1,tour:1,night:3,foot:5,rent:20,weight:7,vac:12},
+{n:'Ilford',b:'Redbridge',pc:'IG1',x:72,y:42,pop:8,off:2,tour:2,night:4,foot:6,rent:24,weight:10,vac:11},
+{n:'Romford',b:'Havering',pc:'RM1',x:76,y:48,pop:8,off:2,tour:2,night:5,foot:6,rent:24,weight:10,vac:11},
+{n:'Barking',b:'Barking & Dagenham',pc:'IG11',x:72,y:50,pop:8,off:2,tour:1,night:3,foot:5,rent:20,weight:6,vac:12},
+{n:'Dagenham',b:'Barking & Dagenham',pc:'RM9',x:75,y:54,pop:7,off:1,tour:1,night:2,foot:4,rent:18,weight:4,vac:12},
+{n:'Hornchurch / Upminster',b:'Havering',pc:'RM11',x:80,y:56,pop:6,off:1,tour:1,night:2,foot:4,rent:20,weight:4,vac:9},
+{n:'Greenwich',b:'Greenwich',pc:'SE10',x:62,y:56,pop:7,off:4,tour:8,night:5,foot:8,rent:38,weight:14,vac:10},
+{n:'Deptford / New Cross',b:'Lewisham',pc:'SE8',x:59,y:57,pop:7,off:2,tour:2,night:5,foot:5,rent:26,weight:7,vac:10},
+{n:'Lewisham / Catford',b:'Lewisham',pc:'SE13',x:57,y:64,pop:8,off:2,tour:1,night:3,foot:5,rent:22,weight:8,vac:11},
+{n:'Woolwich',b:'Greenwich',pc:'SE18',x:66,y:60,pop:8,off:2,tour:2,night:3,foot:5,rent:22,weight:7,vac:12},
+{n:'Blackheath',b:'Lewisham',pc:'SE3',x:60,y:63,pop:5,off:1,tour:2,night:3,foot:4,rent:28,weight:4,vac:8},
+{n:'South Bank / Waterloo',b:'Lambeth',pc:'SE1',x:53,y:49,pop:4,off:7,tour:9,night:6,foot:9,rent:60,weight:16,vac:9},
+{n:'London Bridge / Borough',b:'Southwark',pc:'SE1',x:54,y:51,pop:5,off:8,tour:7,night:7,foot:9,rent:58,weight:18,vac:8},
+{n:'Elephant & Castle',b:'Southwark',pc:'SE1',x:53,y:54,pop:7,off:4,tour:2,night:4,foot:6,rent:30,weight:8,vac:11},
+{n:'Camberwell / Peckham',b:'Southwark',pc:'SE5',x:54,y:59,pop:8,off:2,tour:2,night:6,foot:6,rent:28,weight:10,vac:10},
+{n:'Brixton',b:'Lambeth',pc:'SW9',x:50,y:62,pop:8,off:2,tour:3,night:8,foot:7,rent:30,weight:12,vac:10},
+{n:'Clapham / Balham',b:'Lambeth',pc:'SW4',x:47,y:60,pop:8,off:3,tour:2,night:6,foot:6,rent:34,weight:10,vac:9},
+{n:'Battersea / Nine Elms',b:'Wandsworth',pc:'SW11',x:45,y:56,pop:7,off:4,tour:3,night:5,foot:6,rent:38,weight:9,vac:10},
+{n:'Wimbledon / Tooting',b:'Merton',pc:'SW19',x:42,y:66,pop:8,off:3,tour:3,night:4,foot:5,rent:30,weight:8,vac:9},
+{n:'Dulwich / Crystal Palace',b:'Southwark',pc:'SE21',x:52,y:67,pop:7,off:1,tour:2,night:3,foot:4,rent:28,weight:5,vac:8},
+{n:'Croydon',b:'Croydon',pc:'CR0',x:50,y:82,pop:9,off:4,tour:2,night:4,foot:7,rent:24,weight:14,vac:13}
+];
+const CUISINES_T4=['Fine Dining','French','Japanese','Steakhouse'];
+const CUISINES_T3=['Italian','Japanese','French','Spanish','British','Steakhouse','Middle Eastern'];
+const CUISINES_T2=['British','Italian','Indian','Chinese','Thai','Turkish','Mexican','Vietnamese','Korean','Pizza','Burger','Caribbean'];
+const CUISINES_T1=['Café / Bakery','Fish & Chips','Burger','Pizza','British','Vietnamese','Turkish','Caribbean'];
+const ADJ=['Golden','Royal','Little','Blue','Red','Green','Old','New','Grand','Cozy','Urban','Rustic','Modern','Secret','Hidden','Corner','Juniper','Maple','Olive','Saffron','Copper','Iron','Silver','Velvet','Crimson','Harvest','Garden','Riverside','Hearth','Ember','Sage','Basil','Thyme','Honey','Citrus','Lucky','Spice','Smoky','Fresh','Wild','Quiet','Bright','Local','Daily','Proper'];
+const NOUN=['Kitchen','Table','Bistro','House','Grill','Bakery','Café','Trattoria','Osteria','Brasserie','Tavern','Diner','Eatery','Canteen','Deli','Bar & Grill','Chophouse','Noodle Bar','Curry House','Sushi Bar','Pizzeria','Burger Co','Tandoori','Social','Yard','Wharf','Market','Garden','Room','Counter','Studio','Spoon','Fork','Plate','Pot','Pan','Fire','Salt','Pepper','Basil','Olive','Saffron','Spice','Street','Lane','Corner','Station','Bridge'];
+const OWNER=['Mario','Elena','Nadia','Sam','Ali','Joseph','Mira','Kofi','Danny','Rosa','Amir','Grace','Leo','Sofia','Hassan','Mei','Ana','Tom','Priya','Omar'];
+function makeRng(seed){let a=seed>>>0;return()=>{a=(a+0x6d2b79f5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function zeroStats(){return{active:0,distressed:0,closed:0,covers:0,revenue:0,profit:0,qsum:0}}
+let londonRng,londonZones=[],londonZoneById=new Map(),londonBiz=[],londonDay=0,londonMacro=1,londonSelected='soho',londonStats=null,londonNextId=1,londonLastMs=0,londonRunning=false,londonTimer=null;
+function zoneVacancy(z){return Math.min(35,z.vac+(z.stats.closed/Math.max(8,z.target))*18)}
+function pickCuisine(tier,r){const arr=tier===4?CUISINES_T4:tier===3?CUISINES_T3:tier===2?CUISINES_T2:CUISINES_T1;return arr[Math.floor(r()*arr.length)]}
+function makeName(z,r){
+ const pat=Math.floor(r()*5);
+ for(let tries=0;tries<40;tries++){
+  let nm;
+  if(pat===0) nm='The '+ADJ[Math.floor(r()*ADJ.length)]+' '+NOUN[Math.floor(r()*NOUN.length)];
+  else if(pat===1) nm=ADJ[Math.floor(r()*ADJ.length)]+' '+NOUN[Math.floor(r()*NOUN.length)];
+  else if(pat===2) nm=OWNER[Math.floor(r()*OWNER.length)]+'’s '+NOUN[Math.floor(r()*NOUN.length)];
+  else if(pat===3) nm=z.n+' '+NOUN[Math.floor(r()*NOUN.length)];
+  else nm=OWNER[Math.floor(r()*OWNER.length)]+'’s '+ADJ[Math.floor(r()*ADJ.length)]+' '+NOUN[Math.floor(r()*NOUN.length)];
+  if(!z.names.has(nm)){z.names.add(nm);return nm}
+ }
+ const nm='The '+ADJ[Math.floor(r()*ADJ.length)]+' '+NOUN[Math.floor(r()*NOUN.length)]+' '+(z.names.size+1);z.names.add(nm);return nm;
+}
+function evalBiz(b,z,day){
+ const r=londonRng;
+ const season=1+0.07*Math.sin((day+z.phase)/32)+0.04*Math.sin(day/7+z.phase);
+ const foot=0.55+z.foot*0.055;
+ const qualityFactor=0.65+b.quality/220;
+ const tierDemand=[1.12,1.04,0.95,0.82][b.tier-1];
+ const turns=[3.0,2.4,2.0,1.6][b.tier-1];
+ const noise=0.9+r()*0.2;
+ const rawCovers=b.seats*turns*foot*qualityFactor*tierDemand*season*londonMacro*noise;
+ const covers=Math.max(0,Math.min(Math.round(rawCovers),Math.round(b.seats*turns*1.35)));
+ const spendBase=[11,17,29,48][b.tier-1];
+ const spend=spendBase*z.priceMult;
+ const revenue=Math.round(covers*spend);
+ const food=revenue*(0.27+r()*0.06);
+ const wage=12+(b.quality-50)*0.03+(b.tier>=3?1:0);
+ const labour=b.staff*8*wage*1.15;
+ const rentDay=b.sqft*z.rent/365;
+ const other=revenue*0.10+60+b.seats*0.4;
+ const cost=food+labour+rentDay+other;
+ const profit=revenue-cost;
+ return{covers,revenue,cost:Math.round(cost),profit:Math.round(profit)};
+}
+function makeBiz(z){
+ const r=londonRng;
+ const p4=Math.max(0.01,Math.min(0.12,(z.rent-35)/500+z.tour/250));
+ const p3=p4+Math.max(0.12,Math.min(0.35,0.16+(z.rent-25)/300));
+ const p2=p3+0.38;
+ const rv=r();const tier=rv<p4?4:rv<p3?3:rv<p2?2:1;
+ const seatsRange=tier===1?[16,46]:tier===2?[24,64]:tier===3?[30,80]:[22,58];
+ const seats=Math.round(seatsRange[0]+r()*(seatsRange[1]-seatsRange[0]));
+ const sqftPerSeat=tier===1?12:tier===2?15:tier===3?18:22;
+ const sqft=Math.round(seats*sqftPerSeat*(0.85+r()*0.3));
+ const staff=Math.max(2,Math.round(seats/(tier===1?25:tier===2?20:16))+(tier>=3?3:2));
+ const quality=Math.max(25,Math.min(95,35+r()*45+(z.rent-25)*0.18));
+ const cuisine=pickCuisine(tier,r);
+ const name=makeName(z,r);
+ const b={id:londonNextId++,zoneId:z.id,name,cuisine,tier,seats,sqft,staff,quality,cash:0,status:'op',distressDays:0,ageDays:Math.floor(r()*1200),dayRev:0,dayProfit:0,dayCost:1,covers:0};
+ const ev=evalBiz(b,z,londonDay);
+ b.dayRev=ev.revenue;b.dayProfit=ev.profit;b.dayCost=ev.cost;b.covers=ev.covers;
+ b.cash=Math.round(ev.cost*(30*(1.6+r()*2.4)));
+ return b;
+}
+function refreshLondonStats(){
+ for(const z of londonZones) z.stats=zeroStats();
+ for(const b of londonBiz){
+  const z=londonZoneById.get(b.zoneId);
+  if(b.status==='closed'){z.stats.closed++;}
+  else{z.stats.active++;if(b.status==='dist')z.stats.distressed++;z.stats.covers+=b.covers||0;z.stats.revenue+=b.dayRev||0;z.stats.profit+=b.dayProfit||0;z.stats.qsum+=b.quality||0;}
+ }
+ const g={venues:londonBiz.length,active:0,distressed:0,closed:0,covers:0,revenue:0,profit:0,rentW:0,rentSum:0,vacSum:0,targetSum:0,avgRent:0,avgVac:0};
+ for(const z of londonZones){
+  g.active+=z.stats.active;g.distressed+=z.stats.distressed;g.closed+=z.stats.closed;g.covers+=z.stats.covers;g.revenue+=z.stats.revenue;g.profit+=z.stats.profit;
+  g.rentSum+=z.stats.active*z.rent;g.rentW+=z.stats.active;g.vacSum+=zoneVacancy(z)*z.target;g.targetSum+=z.target;
+ }
+ g.avgRent=g.rentW?g.rentSum/g.rentW:0;g.avgVac=g.targetSum?g.vacSum/g.targetSum:0;
+ londonStats=g;
+}
+function initLondon(){
+ londonRng=makeRng(20261222);
+ londonDay=0;londonMacro=1;londonSelected='soho';londonNextId=1;londonBiz=[];londonLastMs=0;
+ londonZones=ZONE_DATA.map(d=>{
+  const z={...d,id:slug(d.n),priceMult:0.88+Math.min(0.35,Math.max(0,(d.rent-20)/200)),stats:zeroStats(),names:new Set(),phase:londonRng()*10};
+  return z;
+ });
+ londonZoneById=new Map(londonZones.map(z=>[z.id,z]));
+ for(const z of londonZones){
+  z.target=Math.max(4,Math.round(z.weight*3));
+  for(let i=0;i<z.target;i++) londonBiz.push(makeBiz(z));
+ }
+ refreshLondonStats();
+}
+function stepLondonDay(){
+ const t0=performance.now();
+ londonDay++;
+ londonMacro=1+0.04*Math.sin(londonDay/170)+0.02*Math.sin(londonDay/31)+(londonRng()-0.5)*0.004;
+ for(const b of londonBiz){
+  if(b.status==='closed') continue;
+  const z=londonZoneById.get(b.zoneId);
+  const ev=evalBiz(b,z,londonDay);
+  b.dayRev=ev.revenue;b.dayProfit=ev.profit;b.dayCost=ev.cost;b.covers=ev.covers;
+  b.cash+=ev.profit;
+  if(b.cash<0){
+   b.distressDays++;
+   if(b.cash<-b.dayCost*40||b.distressDays>55) b.status='closed';
+   else b.status='dist';
+  }else{
+   b.distressDays=Math.max(0,b.distressDays-1);
+   b.status='op';
+  }
+  b.quality=Math.max(25,Math.min(96,b.quality+(ev.profit>0?0.02:-0.06)+(londonRng()-0.5)*0.15));
+ }
+ refreshLondonStats();
+ let spawned=false;
+ for(const z of londonZones){
+  if(z.stats.active<z.target&&londonRng()<0.22){londonBiz.push(makeBiz(z));spawned=true;}
+ }
+ if(spawned) refreshLondonStats();
+ londonLastMs=performance.now()-t0;
+}
+function stepLondonDays(n){for(let i=0;i<n;i++) stepLondonDay();}
+function startLondonTimer(){if(londonTimer)return;londonTimer=setInterval(()=>{stepLondonDay();const root=document.getElementById('london-root');if(root)londonRefresh();else if(route()==='London')render();},600);}
+function stopLondonTimer(){if(londonTimer){clearInterval(londonTimer);londonTimer=null;}}
+function handleSim(a){
+ if(a==='toggle'){londonRunning=!londonRunning;if(londonRunning)startLondonTimer();else stopLondonTimer();}
+ else if(a==='reset'){stopLondonTimer();londonRunning=false;initLondon();}
+ else{const n=parseInt(a,10);if(n>0)stepLondonDays(n);}
+}
+const LL=[51.513,-.136,51.512,-.123,51.51,-.147,51.52,-.152,51.519,-.137,51.502,-.126,51.496,-.143,51.489,-.134,51.498,-.153,51.501,-.162,51.513,-.205,51.501,-.193,51.487,-.169,51.478,-.2,51.493,-.224,51.505,-.223,51.509,-.268,51.515,-.302,51.492,-.258,51.517,-.177,51.512,-.188,51.52,-.17,51.539,-.143,51.55,-.141,51.535,-.124,51.533,-.106,51.562,-.105,51.579,-.123,51.591,-.143,51.597,-.11,51.582,-.073,51.584,-.02,51.566,-.005,51.624,-.062,51.653,-.2,51.599,-.187,51.552,-.296,51.58,-.337,51.544,-.2,51.548,-.234,51.526,-.08,51.551,-.075,51.546,-.055,51.527,-.055,51.517,-.063,51.521,-.072,51.505,-.019,51.497,-.012,51.527,-.03,51.542,-.003,51.508,.045,51.537,.052,51.559,.072,51.576,.18,51.539,.081,51.541,.148,51.556,.225,51.48,-.008,51.478,-.03,51.452,-.015,51.49,.068,51.467,.009,51.504,-.112,51.505,-.09,51.495,-.1,51.474,-.08,51.462,-.115,51.455,-.145,51.476,-.155,51.425,-.19,51.432,-.08,51.374,-.098];
+/* Detailed Greater London outline + winding River Thames. Hand-traced approximate boundaries (lon,lat pairs). */
+const EDGE=[
+ -.515,51.605, -.495,51.635, -.455,51.645, -.415,51.640, -.385,51.650, -.355,51.635,
+ -.325,51.640, -.295,51.630, -.270,51.665, -.235,51.675, -.200,51.665, -.170,51.685,
+ -.135,51.695, -.105,51.685, -.065,51.685, -.025,51.690, .005,51.660, .025,51.635,
+ .055,51.620, .080,51.608, .110,51.618, .140,51.628, .170,51.618, .195,51.630,
+ .225,51.638, .255,51.620, .275,51.600, .290,51.575, .305,51.555, .325,51.540,
+ .295,51.525, .265,51.515, .235,51.500, .215,51.485, .200,51.465, .190,51.440,
+ .175,51.420, .155,51.400, .140,51.375, .150,51.350, .130,51.330, .105,51.310,
+ .075,51.295, .040,51.295, .010,51.325, -.020,51.340, -.050,51.345, -.080,51.320,
+ -.110,51.295, -.140,51.305, -.170,51.325, -.200,51.340, -.235,51.350, -.270,51.370,
+ -.300,51.360, -.325,51.340, -.340,51.355, -.335,51.375, -.360,51.385, -.395,51.375,
+ -.425,51.380, -.455,51.395, -.480,51.420, -.495,51.450, -.465,51.455, -.490,51.470,
+ -.515,51.490, -.505,51.520, -.500,51.555, -.510,51.585
+];
+const RIVER=[
+ -.465,51.430, -.440,51.425, -.415,51.415, -.385,51.412, -.355,51.410, -.330,51.412,
+ -.315,51.425, -.320,51.442, -.305,51.455, -.320,51.468, -.340,51.472, -.305,51.482,
+ -.280,51.488, -.255,51.475, -.245,51.460, -.225,51.465, -.220,51.482, -.205,51.468,
+ -.188,51.462, -.172,51.478, -.160,51.495, -.140,51.485, -.125,51.487, -.122,51.502,
+ -.115,51.508, -.100,51.512, -.088,51.508, -.070,51.505, -.052,51.501, -.038,51.510,
+ -.028,51.495, -.018,51.489, -.008,51.486, .002,51.497, .005,51.508, .022,51.498,
+ .045,51.495, .065,51.498, .088,51.508, .115,51.512, .145,51.510, .170,51.495,
+ .195,51.482, .220,51.472, .245,51.468, .270,51.465, .290,51.460, .310,51.465,
+ .330,51.475
+];
+const proj=(lat,lon)=>[(lon+.52)*62.25,(51.7-lat)*100];
+const path=a=>{let d='';for(let i=0;i<a.length;i+=2)d+=(i?'L':'M')+proj(a[i+1],a[i]).map(v=>v.toFixed(2)).join(' ');return d};
+const view={x:0,y:0,w:54},fingers=new Map();let travel=0,pinched=false;
+function clampView(){view.w=Math.max(7,Math.min(54,view.w));view.x=Math.max(0,Math.min(54-view.w,view.x));view.y=Math.max(0,Math.min(42-view.w*42/54,view.y))}
+const box=()=>`${view.x} ${view.y} ${view.w} ${view.w*42/54}`;
+function mapInner(){
+ const k=view.w/54;
+ let h=`<path d="${path(EDGE)}Z" fill="#f1f4f2" style="stroke:#9aa39d;stroke-width:${.22*k}"/>`;
+ h+=`<path d="${path(RIVER)}" fill="none" style="stroke:#a9c6dc;stroke-width:${.75*Math.max(k,.4)};stroke-linejoin:round;stroke-linecap:round"/>`;
+ let top='';
+ londonZones.forEach((z,i)=>{
+  const[x,y]=proj(LL[i*2],LL[i*2+1]),on=z.id===londonSelected,r=(.4+Math.sqrt(z.stats.active)*.1)*Math.max(k,.28);
+  h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${on?'#000':'#0f5c3a'}" fill-opacity="${on?1:.3+z.foot*.05}"/>`;
+  if(on||k<.28)top+=`<text x="${x}" y="${y-r-.4*k}" style="font-size:${2.1*k}px;stroke-width:${.5*k}">${z.n}</text>`;
+ });
+ return h+top;
+}
+function paintMap(){const m=document.getElementById('lmap');if(m){clampView();m.setAttribute('viewBox',box());m.innerHTML=mapInner();}}
+function zoom(f,px=.5,py=.5){const w=Math.max(7,Math.min(54,view.w*f));view.x+=(view.w-w)*px;view.y+=(view.w-w)*42/54*py;view.w=w;paintMap();}
+function focusZone(id){const i=londonZones.findIndex(z=>z.id===id);if(i<0)return;const[x,y]=proj(LL[i*2],LL[i*2+1]);view.w=Math.min(view.w,18);view.x=x-view.w/2;view.y=y-view.w*42/108;clampView();}
+function londonRefresh(){const r=document.getElementById('london-root');if(r&&!fingers.size)r.innerHTML=londonInner();}
+addEventListener('pointerdown',e=>{if(!e.target.closest('#lmap'))return;if(!fingers.size){travel=0;pinched=false;}fingers.set(e.pointerId,[e.clientX,e.clientY]);});
+addEventListener('pointermove',e=>{const old=fingers.get(e.pointerId),m=document.getElementById('lmap');if(!old||!m)return;const rc=m.getBoundingClientRect(),other=[...fingers].find(f=>f[0]!==e.pointerId)?.[1],now=[e.clientX,e.clientY];
+ const dx=now[0]-old[0],dy=now[1]-old[1];travel+=Math.hypot(dx,dy);fingers.set(e.pointerId,now);const per=view.w/rc.width,share=other?.5:1;view.x-=dx*per*share;view.y-=dy*per*share;
+ if(other){pinched=true;const a=Math.hypot(old[0]-other[0],old[1]-other[1]),b=Math.hypot(now[0]-other[0],now[1]-other[1]);if(a&&b)return zoom(a/b,((now[0]+other[0])/2-rc.left)/rc.width,((now[1]+other[1])/2-rc.top)/rc.height);}paintMap();});
+addEventListener('pointerup',e=>{if(!fingers.delete(e.pointerId)||fingers.size||pinched||travel>10)return;const m=document.getElementById('lmap');if(!m)return;const rc=m.getBoundingClientRect(),per=view.w/rc.width,tx=view.x+(e.clientX-rc.left)*per,ty=view.y+(e.clientY-rc.top)*per;
+ let best,d=24*per;londonZones.forEach((z,i)=>{const[x,y]=proj(LL[i*2],LL[i*2+1]),n=Math.hypot(x-tx,y-ty);if(n<d){d=n;best=z.id;}});if(best){londonSelected=best;londonRefresh();}});
+addEventListener('pointercancel',e=>fingers.delete(e.pointerId));
+function londonInner(){
+ if(!londonStats)initLondon();
+ const g=londonStats;
+ const sel=londonZoneById.get(londonSelected)||londonZones[0];
+ const top=[...londonZones].sort((a,b)=>b.stats.active-a.stats.active).slice(0,10);
+ const venueList=londonBiz.filter(b=>b.zoneId===sel.id&&b.status!=='closed').sort((a,b)=>(b.dayProfit||0)-(a.dayProfit||0)).slice(0,8);
+ const topRows=top.map(z=>`<button class="lrow" data-zone="${z.id}"><span><b>${z.n}</b><br><small>${z.b} · £${z.rent}/sqft</small></span><span>${z.stats.active} venues<br><small>${z.stats.covers.toLocaleString()} covers/d</small></span></button>`).join('');
+ const venueRows=venueList.map(b=>`<div class="venue"><span><b>${b.name}</b><br><small>${b.cuisine} · ${'£'.repeat(b.tier)} · ${b.seats} seats · Q${Math.round(b.quality)}</small></span><span>£${Math.round(b.dayProfit).toLocaleString()}/d<br><span class="badge ${b.status==='dist'?'dist':b.status==='closed'?'closed':''}">${b.status==='op'?'open':b.status==='dist'?'distressed':'closed'}</span></span></div>`).join('');
+ return `
+ <div class="lwrap">
+  <h2 style="margin:8px 0 0">City today</h2>
+  <div class="lsum">
+   <div class="lstat"><b>${g.active.toLocaleString()}</b><small>active / ${g.venues.toLocaleString()}</small></div>
+   <div class="lstat"><b>${Math.round(g.covers/100)/10}k</b><small>covers / day</small></div>
+   <div class="lstat"><b>£${Math.round(g.avgRent)}</b><small>avg rent / sqft</small></div>
+   <div class="lstat"><b>${g.avgVac.toFixed(1)}%</b><small>avg vacancy</small></div>
+   <div class="lstat"><b>Day ${londonDay}</b><small>sim · ${londonLastMs.toFixed(1)}ms</small></div>
+   <div class="lstat"><b>${g.distressed} / ${g.closed}</b><small>distressed / closed</small></div>
+  </div>
+  <h2 style="margin:12px 0 0">Map</h2>
+  <div class="lcontrols">
+   <button class="lbtn${londonRunning?' on':''}" data-sim="toggle">${londonRunning?'❚❚ Pause':'▶ Run sim'}</button>
+   <button class="lbtn" data-sim="1">+1 day</button>
+   <button class="lbtn" data-sim="7">+7 days</button>
+   <button class="lbtn" data-sim="30">+30 days</button>
+   <button class="lbtn" data-sim="reset">Reset</button>
+  </div>
+  <svg id="lmap" viewBox="${box()}" role="img" aria-label="Map of London districts">${mapInner()}</svg>
+  <div class="lcontrols"><button class="lbtn" data-zoom="0.65">Zoom in</button><button class="lbtn" data-zoom="1.5">Zoom out</button><button class="lbtn" data-zoom="9">All London</button></div>
+  <h2 style="margin:12px 0 0">Selected district</h2>
+  <div class="card" style="padding:12px 16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b>${sel.n}</b><small>${sel.b} · ${sel.pc}</small></div>
+    <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap"><small>Footfall ${sel.foot}/10</small><small>Rent £${sel.rent}/sqft</small><small>${sel.stats.active} active</small><small>${sel.stats.covers.toLocaleString()} covers/d</small><small>vac ${zoneVacancy(sel).toFixed(1)}%</small></div>
+    <div style="margin-top:8px">${venueRows||'<small>No active venues yet.</small>'}</div>
+  </div>
+  <h2 style="margin:12px 0 0">Hot districts</h2>
+  <div class="card" style="padding:6px 16px">
+    ${topRows}
+  </div>
+ </div>`;
+}
+function londonHTML(){return `<div id="london-root">${londonInner()}</div>`;}
+
+/* ---- FOOD MARKET ---- */
+const FM_FALLBACK={
+ snapshotDate:'2026-12-22',
+ ingredients:[
+  {id:'tomato',name:'Tomato',category:'vegetables',aliases:['tomatoes'],defaultUnit:'kg',storageClass:'fresh'},
+  {id:'onion',name:'Onion',category:'vegetables',aliases:['onions'],defaultUnit:'kg',storageClass:'dry'},
+  {id:'potato',name:'Potato',category:'vegetables',aliases:['potatoes'],defaultUnit:'kg',storageClass:'dry'},
+  {id:'carrot',name:'Carrot',category:'vegetables',aliases:['carrots'],defaultUnit:'kg',storageClass:'fresh'},
+  {id:'lettuce',name:'Lettuce',category:'vegetables',aliases:['salad'],defaultUnit:'head',storageClass:'fresh'},
+  {id:'chicken-breast',name:'Chicken breast',category:'meat',aliases:['chicken'],defaultUnit:'kg',storageClass:'chilled'},
+  {id:'beef-mince',name:'Beef mince',category:'meat',aliases:['mince'],defaultUnit:'kg',storageClass:'chilled'},
+  {id:'pork-belly',name:'Pork belly',category:'meat',aliases:['pork'],defaultUnit:'kg',storageClass:'chilled'},
+  {id:'salmon-fillet',name:'Salmon fillet',category:'fish',aliases:['salmon'],defaultUnit:'kg',storageClass:'chilled'},
+  {id:'cod-fillet',name:'Cod fillet',category:'fish',aliases:['cod'],defaultUnit:'kg',storageClass:'chilled'},
+  {id:'milk',name:'Milk',category:'dairy',aliases:['whole milk'],defaultUnit:'litre',storageClass:'chilled'},
+  {id:'butter',name:'Butter',category:'dairy',aliases:['unsalted'],defaultUnit:'kg',storageClass:'chilled'},
+  {id:'cheese-cheddar',name:'Cheddar cheese',category:'dairy',aliases:['cheddar'],defaultUnit:'kg',storageClass:'chilled'},
+  {id:'flour',name:'Wheat flour',category:'dry_goods',aliases:['plain flour'],defaultUnit:'kg',storageClass:'dry'},
+  {id:'rice',name:'Long grain rice',category:'dry_goods',aliases:['rice'],defaultUnit:'kg',storageClass:'dry'},
+  {id:'olive-oil',name:'Olive oil',category:'dry_goods',aliases:['oil'],defaultUnit:'litre',storageClass:'dry'},
+  {id:'cumin',name:'Cumin',category:'spices',aliases:['cumin powder'],defaultUnit:'kg',storageClass:'dry'},
+  {id:'paprika',name:'Paprika',category:'spices',aliases:['smoked paprika'],defaultUnit:'kg',storageClass:'dry'},
+  {id:'black-pepper',name:'Black pepper',category:'spices',aliases:['pepper'],defaultUnit:'kg',storageClass:'dry'},
+  {id:'coffee-beans',name:'Coffee beans',category:'beverages',aliases:['coffee'],defaultUnit:'kg',storageClass:'dry'},
+  {id:'tea',name:'Tea',category:'beverages',aliases:['tea bags'],defaultUnit:'kg',storageClass:'dry'},
+  {id:'basil',name:'Basil',category:'herbs',aliases:['fresh basil'],defaultUnit:'kg',storageClass:'fresh'},
+  {id:'parsley',name:'Parsley',category:'herbs',aliases:['flat parsley'],defaultUnit:'kg',storageClass:'fresh'},
+  {id:'lemon',name:'Lemon',category:'fruit',aliases:['lemons'],defaultUnit:'kg',storageClass:'fresh'}
+ ],
+ observations:[
+  {id:'obs-tomato-1',ingredientId:'tomato',market:'UK wholesale',marketType:'wholesale-market-average',sourceId:'defra',sourceName:'Defra',observedAt:'2026-12-07',currency:'GBP',priceGBP:2.15,priceBasis:'per_kg',confidence:'medium'},
+  {id:'obs-onion-1',ingredientId:'onion',market:'UK wholesale',marketType:'wholesale-market-average',sourceId:'defra',sourceName:'Defra',observedAt:'2026-12-07',currency:'GBP',priceGBP:0.92,priceBasis:'per_kg',confidence:'medium'},
+  {id:'obs-potato-1',ingredientId:'potato',market:'UK wholesale',marketType:'wholesale-market-average',sourceId:'defra',sourceName:'Defra',observedAt:'2026-12-07',currency:'GBP',priceGBP:0.78,priceBasis:'per_kg',confidence:'medium'},
+  {id:'obs-carrot-1',ingredientId:'carrot',market:'UK wholesale',marketType:'wholesale-market-average',sourceId:'defra',sourceName:'Defra',observedAt:'2026-12-07',currency:'GBP',priceGBP:0.85,priceBasis:'per_kg',confidence:'medium'},
+  {id:'obs-chicken-1',ingredientId:'chicken-breast',market:'UK supplier network',marketType:'wholesale-supplier-offer',sourceId:'foodomarket',sourceName:'Foodomarket',observedAt:'2026-12-15',currency:'GBP',priceGBP:7.45,priceBasis:'per_kg',confidence:'medium'},
+  {id:'obs-beef-1',ingredientId:'beef-mince',market:'UK supplier network',marketType:'wholesale-supplier-offer',sourceId:'foodomarket',sourceName:'Foodomarket',observedAt:'2026-12-15',currency:'GBP',priceGBP:9.60,priceBasis:'per_kg',confidence:'medium'},
+  {id:'obs-salmon-1',ingredientId:'salmon-fillet',market:'UK supplier network',marketType:'wholesale-supplier-offer',sourceId:'foodomarket',sourceName:'Foodomarket',observedAt:'2026-12-14',currency:'GBP',priceGBP:18.90,priceBasis:'per_kg',confidence:'medium'},
+  {id:'obs-milk-1',ingredientId:'milk',market:'AHDB dairy wholesale',marketType:'wholesale-spot-market',sourceId:'ahdb',sourceName:'AHDB',observedAt:'2026-12-18',currency:'GBP',priceGBP:0.68,priceBasis:'per_litre',confidence:'medium'},
+  {id:'obs-flour-1',ingredientId:'flour',market:'UK supplier network',marketType:'wholesale-supplier-offer',sourceId:'foodomarket',sourceName:'Foodomarket',observedAt:'2026-12-15',currency:'GBP',priceGBP:0.72,priceBasis:'per_kg',confidence:'medium'},
+  {id:'obs-coffee-1',ingredientId:'coffee-beans',market:'UK supplier network',marketType:'wholesale-supplier-offer',sourceId:'foodomarket',sourceName:'Foodomarket',observedAt:'2026-12-16',currency:'GBP',priceGBP:14.50,priceBasis:'per_kg',confidence:'medium'},
+  {id:'obs-cumin-1',ingredientId:'cumin',market:'UK supplier network',marketType:'wholesale-supplier-offer',sourceId:'foodomarket',sourceName:'Foodomarket',observedAt:'2026-12-15',currency:'GBP',priceGBP:6.80,priceBasis:'per_kg',confidence:'medium'},
+  {id:'obs-olive-1',ingredientId:'olive-oil',market:'UK supplier network',marketType:'wholesale-supplier-offer',sourceId:'foodomarket',sourceName:'Foodomarket',observedAt:'2026-12-15',currency:'GBP',priceGBP:7.20,priceBasis:'per_litre',confidence:'medium'}
+ ]
+};
+class FallbackFoodMarket{
+ constructor(data){this.data=data;this.snapshotDate=data.snapshotDate;}
+ getIngredient(id){return this.data.ingredients.find(i=>i.id===id)||null;}
+ listCategories(){return [...new Set(this.data.ingredients.map(i=>i.category))].sort();}
+ search(q,opt={}){const query=(q||'').trim().toLowerCase();let list=this.data.ingredients.filter(i=>{if(opt.category&&i.category!==opt.category)return false;if(!query)return true;return i.name.toLowerCase().includes(query)||(i.aliases||[]).some(a=>a.toLowerCase().includes(query))||i.id.includes(query);});if(opt.limit)list=list.slice(0,opt.limit);return list;}
+ getObservations(id,opt={}){return this.data.observations.filter(o=>o.ingredientId===id&&(!opt.marketType||o.marketType===opt.marketType)&&(!opt.sourceId||o.sourceId===opt.sourceId)&&(!opt.asOf||o.observedAt<=opt.asOf));}
+ getLatestObservation(id,opt={}){const obs=this.getObservations(id,opt).sort((a,b)=>b.observedAt.localeCompare(a.observedAt));return obs[0]||null;}
+ getPriceCoverage(){let withAny=0;const byCategory={};for(const i of this.data.ingredients){const has=this.getObservations(i.id).length>0;if(has)withAny++;if(!byCategory[i.category])byCategory[i.category]={total:0,withObservations:0};byCategory[i.category].total++;if(has)byCategory[i.category].withObservations++;}return{ingredients:this.data.ingredients.length,withAnyObservation:withAny,withoutObservation:this.data.ingredients.length-withAny,byCategory};}
+ simulateNextPrice(prev,signals){const d=signals.demandQty||1,s=signals.supplyQty||1;const a=signals.adjustmentSpeed??0.6;const b=signals.costPassThrough??0.25;const c=signals.seasonalCoef??0.05;const seasonal=signals.seasonalMultiplier??1;const cost=1+(signals.inputCostInflationPct||0)/100;const shock=(signals.shockPct||0)/100;let logChange=a*Math.log(d/s)+b*Math.log(cost)+c*Math.log(seasonal)+shock;const max=signals.maxAbsoluteLogChange??0.15;logChange=Math.max(-max,Math.min(max,logChange));const next=Math.max(1,Math.round(prev*Math.exp(logChange)));const pct=(next/prev-1)*100;return{previousPriceMinor:prev,nextPriceMinor:next,percentageChange:pct,formulaVersion:'preview-v1'};}
+}
+let FM=null;
+function initFM(){
+ if(FM)return FM;
+ const data=(window.MARKET_DATA&&window.MARKET_DATA.ingredients&&window.MARKET_DATA.ingredients.length)?window.MARKET_DATA:FM_FALLBACK;
+ if(window.FoodIngredientMarket){try{FM=new window.FoodIngredientMarket(data);return FM;}catch(e){console.warn('market init failed',e);}}
+ FM=new FallbackFoodMarket(data);return FM;
+}
+function foodMarketHTML(){
+ return `
+ <div class="lwrap">
+  <div class="lsum">
+   <div class="lstat"><b id="fm-cat-count">—</b><small>catalogue</small></div>
+   <div class="lstat"><b id="fm-obs-count">—</b><small>price observations</small></div>
+   <div class="lstat"><b id="fm-cov-count">—</b><small>with prices</small></div>
+  </div>
+  <div class="card" style="padding:14px 16px">
+   <div class="fm-toolbar">
+    <input id="fm-search" type="search" placeholder="Search ingredients (e.g. tomato, lamb, cumin)">
+    <select id="fm-category"><option value="">All categories</option></select>
+   </div>
+   <div style="overflow:auto">
+    <table class="fmtable"><thead><tr><th>Ingredient</th><th>Category</th><th>Latest</th><th>Price</th><th>Market</th></tr></thead><tbody id="fm-rows"></tbody></table>
+   </div>
+   <p style="font-size:11px;color:var(--mid);margin-top:8px">Blank price means no sourced observation is loaded. It is not zero and is not guessed.</p>
+  </div>
+  <div class="card" style="padding:14px 16px">
+   <h2 style="margin:0 0 6px">Market movement sandbox</h2>
+   <p style="font-size:12px;color:var(--mid);margin:0 0 8px">Illustrative market rule only. Moves a previous simulated price from supply, demand and cost signals; it does not rewrite source observations.</p>
+   <div class="fm-grid">
+    <label>Previous price (£/kg)<input id="fm-prev" type="number" min="0.01" step="0.01" value="4.00"></label>
+    <label>Demand qty<input id="fm-demand" type="number" min="1" step="1" value="110"></label>
+    <label>Supply qty<input id="fm-supply" type="number" min="1" step="1" value="100"></label>
+    <label>Input-cost change (%)<input id="fm-cost" type="number" step="0.1" value="1.5"></label>
+   </div>
+   <button class="fm-btn" id="fm-simulate">Calculate next simulated price</button>
+   <div class="fm-result" id="fm-result">Run a scenario to see the result.</div>
+  </div>
+ </div>`;
+}
+function bindFoodMarket(){
+ const m=initFM();
+ const search=document.getElementById('fm-search');if(!search)return;
+ const cat=document.getElementById('fm-category');
+ if(cat&&cat.options.length<=1){m.listCategories().forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c.replaceAll('_',' ');cat.append(o);});}
+ const cov=m.getPriceCoverage();
+ const cc=document.getElementById('fm-cat-count');if(cc)cc.textContent=cov.ingredients.toLocaleString();
+ const obsCount=(window.MARKET_DATA&&window.MARKET_DATA.observations)?window.MARKET_DATA.observations.length:(m.data&&m.data.observations?m.data.observations.length:'—');
+ const oc=document.getElementById('fm-obs-count');if(oc)oc.textContent=obsCount.toLocaleString();
+ const covc=document.getElementById('fm-cov-count');if(covc)covc.textContent=cov.withAnyObservation.toLocaleString();
+ const rows=document.getElementById('fm-rows');
+ const renderRows=()=>{
+  const q=search.value||'';const c=cat&&cat.value?cat.value:undefined;
+  const list=m.search(q,{category:c,limit:120});
+  if(rows)rows.innerHTML=list.map(item=>{const ob=m.getLatestObservation(item.id);return `<tr><td>${item.name}</td><td>${(item.category||'').replaceAll('_',' ')}</td><td>${ob?ob.observedAt:'No observation'}</td><td>${ob?`£${Number(ob.priceGBP).toFixed(2)} / ${ob.priceBasis}`:'—'}</td><td>${ob?ob.marketType:'Unpriced'}</td></tr>`;}).join('');
+ };
+ search.oninput=renderRows;
+ if(cat)cat.onchange=renderRows;
+ renderRows();
+ const simBtn=document.getElementById('fm-simulate');
+ if(simBtn)simBtn.onclick=()=>{
+  try{
+   const prev=Math.round(Number(document.getElementById('fm-prev').value)*100);
+   const outcome=m.simulateNextPrice(prev,{demandQty:Number(document.getElementById('fm-demand').value),supplyQty:Number(document.getElementById('fm-supply').value),inputCostInflationPct:Number(document.getElementById('fm-cost').value)});
+   document.getElementById('fm-result').textContent=`Next simulated price: £${(outcome.nextPriceMinor/100).toFixed(2)} / kg (${outcome.percentageChange>=0?'+':''}${outcome.percentageChange.toFixed(2)}%).`;
+  }catch(err){document.getElementById('fm-result').textContent=err.message;}
+ };
+}
+
+/* ---- Router / render ---- */
 function render(){const n=route(),p=pages[n];let h=n=='Overview'?overview():`<h1>${n}</h1>`;
- if(n=='Countries'){const c=source.countries.GBR;h+=`<h2>${c.name}</h2><div class="card">${row('Region',c.region)}${row('City',c.city)}${row('GDP',c.gdp)}${row('GDP growth',c.gdpGrowth)}${row('Inflation',c.inflation)}${row('Unemployment',c.unemployment)}${row('Policy rate',c.policyRate)}${row('Debt / GDP',c.debtGdp)}${row('Corporation tax',c.corpTax)}${row('VAT',c.vat)}${row('Minimum wage',c.minWage)}</div>`;}
+ if(n=='Countries')h+=countriesHTML();
+ if(n=='London')h+=londonHTML();
+ if(n=='Food Market')h+=foodMarketHTML();
  if(p)for(let i=0;i<p.length;i+=2)h+=`<h2>${p[i]}</h2><div class="card">${group(p[i],p[i+1])}</div>`;
  if(n=='Settings')h+='<h2>Accent colour</h2><div class="card">'+['r','g','b'].map((c,i)=>`<label>${['Red','Green','Blue'][i]}<input type="range" max="255" data-c="${c}" value="${getComputedStyle(document.documentElement).getPropertyValue('--'+c).trim()}"></label>`).join('')+'</div>';
- $('view').innerHTML=`<div class="screen">${h}</div>`;
- $('drawer').innerHTML=['Overview',...Object.keys(pages)].map((k,i)=>`<a style="--d:${(4-Math.floor(i/2))*40}ms" href="#${k.replace(/ /g,'-')}" ${k==n?'aria-current="page"':''}>${icon(k)}${k}</a>`).join('');after(n)}
+ $('view').innerHTML=`<div class="${rollNext?'screen':''}">${h}</div>`;
+ let at=0;$('drawer').innerHTML=Object.entries({You:['Overview','Profile','Finance','Assets'],Business:['My Business','Markets','Food Market'],World:['World','Countries','London','News'],System:['Editor Mode','Settings']}).map(([g,l])=>`<h3>${g}</h3>`+l.map((k,i)=>`<a style="--d:${(12-at++)*18}ms${i?'':';grid-column:1'}" href="#${k.replace(/ /g,'-')}" ${k==n?'aria-current="page"':''}>${icon(k)}${k}</a>`).join('')).join('');after(n)}
 function toggle(what){const d=what=='drawer',f=what=='fab',t=what=='time',s=what=='sheet';$('time').classList.toggle('on',t);$('time').setAttribute('aria-expanded',t);
  $('drawer').classList.toggle('on',d);$('menu').classList.toggle('on',d);$('menu').setAttribute('aria-expanded',d);document.body.classList.toggle('nav',d);$('sheet').classList.toggle('on',s);$('fab').classList.toggle('on',f);$('fab').setAttribute('aria-expanded',f);$('scrim').classList.toggle('on',!!what);
  document.querySelectorAll('.act').forEach(a=>a.classList.toggle('on',a.classList.contains('r')?f:t))}
@@ -140,14 +699,24 @@ $('menu').onclick=()=>{const m=$('menu');toggle(m.classList.contains('on')?'':'d
 $('fab').onclick=()=>toggle($('fab').classList.contains('on')?'':'fab');
 $('drawer').onclick=e=>{if(e.target.closest('a'))toggle()};
 addEventListener('keydown',e=>{if(e.key=='Escape')toggle()});
-$('view').onclick=e=>{const x=e.target.closest('[data-x]'),r=e.target.closest('[data-r]');
+$('view').onclick=e=>{
+ const zb=e.target.closest('[data-zone]');
+ if(zb){londonSelected=zb.dataset.zone;focusZone(londonSelected);londonRefresh();document.getElementById('lmap')?.scrollIntoView({behavior:'smooth',block:'center'});return;}
+ const zm=e.target.closest('[data-zoom]');if(zm){zoom(+zm.dataset.zoom);return;}
+ const sb=e.target.closest('[data-sim]');
+ if(sb){handleSim(sb.dataset.sim);londonRefresh();return;}
+ const x=e.target.closest('[data-x]'),r=e.target.closest('[data-r]');
  if(x)x.setAttribute('aria-expanded',x.classList.toggle('open'));
- if(r){range=r.dataset.r;render()}};
+ if(r){range=r.dataset.r;render()}
+};
 let two=false,rollNext=true;const opened=new Set();
 try{two=localStorage.getItem('two')=='1'}catch{}
 function after(n){const s=$('view').firstElementChild,big=s.querySelector('.big');
  if(big&&rollNext){const t=big.textContent;big.ariaLabel=t;big.innerHTML=[...t].map(c=>/\d/.test(c)?`<i class="dg" aria-hidden="true"><i style="--n:${10+ +c}">${'01234567890123456789'.replace(/./g,'<b>$&</b>')}</i></i>`:`<span aria-hidden="true">${c}</span>`).join('')}
  rollNext=false;
+ if(n=='Countries'){initLiveCountry();return;}
+ if(n=='London')return;
+ if(n=='Food Market'){bindFoodMarket();return;}
  if(n=='Settings'){s.insertAdjacentHTML('beforeend',`<h2>Layout</h2><div class="card"><button class="row" id="two" aria-pressed="${two}"><span>Two cards per row</span><span>${two?'On':'Off'}</span></button></div>`);return}
  if(!two)return;s.classList.add('grid');
  s.querySelectorAll(':scope>h2').forEach((h,i)=>{const c=h.nextElementSibling,k=n+h.textContent;c.prepend(h);c.classList.add('tile');c.classList.toggle('full',opened.has(k));c.dataset.k=k;c.style.viewTransitionName='t'+i;h.tabIndex=0;h.role='button';h.ariaExpanded=opened.has(k)})}
@@ -157,5 +726,7 @@ $('view').addEventListener('click',e=>{
  const go=()=>{const o=c.classList.toggle('full');o?opened.add(c.dataset.k):opened.delete(c.dataset.k);c.querySelector('h2').ariaExpanded=o};
  document.startViewTransition?document.startViewTransition(go):go()});
 $('view').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.tile>h2'))e.target.click()});
-addEventListener('hashchange',()=>{toggle();rollNext=true;render();scrollTo(0,0)});render();
+addEventListener('hashchange',()=>{toggle();rollNext=true;render();scrollTo(0,0)});
+initLondon();
+render();
 </script></body></html>
