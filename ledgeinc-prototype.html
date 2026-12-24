@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LedgeInc. prototype</title>
-<meta name="claude:search" content="Interactive mobile UI prototype of LedgeInc., a business and economic simulation. Live UK economy module, pan/zoom London district map with realistic boundary and Thames, ~2,300 procedural restaurants, and food market module.">
+<meta name="claude:search" content="Interactive mobile UI prototype of LedgeInc., a business and economic simulation. Live UK country module, pan/zoom London district map, ~2,300 procedural restaurants, food market module, and UK restaurant engine.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff;--soft:#f4f4f5;--ink:#000;--mid:#6b6e73;--line:#e3e4e6;--graph:#2b2d31;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -112,6 +112,15 @@ nav h3{grid-column:1/-1;color:#fff;font-size:12px;margin:4px 8px 0;opacity:0;tra
 .fm-grid input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px}
 .fm-btn{margin-top:10px;padding:12px;border-radius:12px;background:var(--graph);color:#fff;width:100%}
 .fm-result{margin-top:10px;padding:10px;border-radius:10px;background:var(--soft);font-weight:600;font-size:13px}
+
+/* Restaurant */
+.rw-wrap{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.rw-row{display:flex;gap:8px}
+.rw-row label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mid)}
+.rw-row select,.rw-row input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+.rw-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.rw-order-row{display:flex;gap:6px;flex-wrap:wrap}
+.rw-menu{display:flex;flex-direction:column;gap:6px;font-size:13px}
 </style></head><body>
 <div class="app"><header><b>LedgeInc.</b><small>Sample data</small></header><main id="view"></main></div>
 <div class="scrim" id="scrim"></div><nav id="drawer" aria-label="Main"></nav><button id="menu" aria-label="Menu" aria-expanded="false"></button>
@@ -119,7 +128,9 @@ nav h3{grid-column:1/-1;color:#fff;font-size:12px;margin:4px 8px 0;opacity:0;tra
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="st"><h2 id="st" style="margin:0"></h2><p id="sp"></p><div id="sx"></div><button id="close">Close</button></div>
 <script src="market-data.js"></script>
 <script src="market-bundle.js"></script>
-<script>
+<script type="module">
+import { restaurantHTML, bindRestaurant } from './restaurant-ui.js';
+
 /* ---- LIVE UK ECONOMY ENGINE (Brief 02) ---- */
 const SCALE = 10n ** 12n;
 const SEED_GBR = {
@@ -178,7 +189,7 @@ const source={
 };
 /* ---- Presentation ---- */
 const I={menu:'M4 7h16M4 12h16M4 17h10',plus:'M12 5v14M5 12h14',down:'M6 9l6 6 6-6',Overview:'M4 11l8-7 8 7v9H4z','My Business':'M4 8h16v12H4zM9 8V4h6v4',Markets:'M4 17l5-6 4 3 7-8',Finance:'M3 9l9-5 9 5zM6 11v7M12 11v7M18 11v7M3 20h18',World:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c4 5 4 13 0 18M12 3c-4 5-4 13 0 18',Assets:'M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8','Editor Mode':'M4 20l4-1L19 8l-3-3L5 16z',News:'M4 5h16v14H4zM8 9h8M8 13h8',Profile:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c2-6 14-6 16 0',Settings:'M4 7h16M4 17h16M9 4v6M15 14v6'};
-Object.assign(I,{Time:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',Advance:'M5 5l8 7-8 7zM18 5v14',Speed:'M4 18a8 8 0 1116 0M12 18l4-5',Pause:'M8 5v14M16 5v14',Resume:'M7 5l12 7-12 7z',Countries:'M3 6h18v12H3zM3 12h18M9 6v12',London:'M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9a2 2 0 110-4 2 2 0 010 4z','Food Market':'M4 6h16v12H4zM8 10h8M8 14h5'});
+Object.assign(I,{Time:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',Advance:'M5 5l8 7-8 7zM18 5v14',Speed:'M4 18a8 8 0 1116 0M12 18l4-5',Pause:'M8 5v14M16 5v14',Resume:'M7 5l12 7-12 7z',Countries:'M3 6h18v12H3zM3 12h18M9 6v12',London:'M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9a2 2 0 110-4 2 2 0 010 4z','Food Market':'M4 6h16v12H4zM8 10h8M8 14h5',Restaurant:'M4 6h16v12H4zM4 10h16M8 14h8'});
 let hour=9,paused=true,speed=1;
 const clock=()=>`${new Date(Date.UTC(2026,0,1,hour)).toLocaleString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}, ${paused?'paused':speed+'×'}`;
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]||I.Overview}"/></svg>`;
@@ -189,6 +200,7 @@ const pages={
 Countries:null,
 London:null,
 'Food Market':null,
+Restaurant:null,
  'My Business':['Companies',['Operations','Employees','Suppliers','Sales'],'Ownership',['Subsidiaries','Acquisitions']],
  Markets:['Stock markets',['Listed companies','Watchlist'],'Industries',['Industry directory']],
  Finance:['Banking',['Accounts','Loans'],'Records',['Financial statements','Taxes','Insurance']],
@@ -454,7 +466,6 @@ function handleSim(a){
  else{const n=parseInt(a,10);if(n>0)stepLondonDays(n);}
 }
 const LL=[51.513,-.136,51.512,-.123,51.51,-.147,51.52,-.152,51.519,-.137,51.502,-.126,51.496,-.143,51.489,-.134,51.498,-.153,51.501,-.162,51.513,-.205,51.501,-.193,51.487,-.169,51.478,-.2,51.493,-.224,51.505,-.223,51.509,-.268,51.515,-.302,51.492,-.258,51.517,-.177,51.512,-.188,51.52,-.17,51.539,-.143,51.55,-.141,51.535,-.124,51.533,-.106,51.562,-.105,51.579,-.123,51.591,-.143,51.597,-.11,51.582,-.073,51.584,-.02,51.566,-.005,51.624,-.062,51.653,-.2,51.599,-.187,51.552,-.296,51.58,-.337,51.544,-.2,51.548,-.234,51.526,-.08,51.551,-.075,51.546,-.055,51.527,-.055,51.517,-.063,51.521,-.072,51.505,-.019,51.497,-.012,51.527,-.03,51.542,-.003,51.508,.045,51.537,.052,51.559,.072,51.576,.18,51.539,.081,51.541,.148,51.556,.225,51.48,-.008,51.478,-.03,51.452,-.015,51.49,.068,51.467,.009,51.504,-.112,51.505,-.09,51.495,-.1,51.474,-.08,51.462,-.115,51.455,-.145,51.476,-.155,51.425,-.19,51.432,-.08,51.374,-.098];
-/* Detailed Greater London outline + winding River Thames. Hand-traced approximate boundaries (lon,lat pairs). */
 const EDGE=[
  -.515,51.605, -.495,51.635, -.455,51.645, -.415,51.640, -.385,51.650, -.355,51.635,
  -.325,51.640, -.295,51.630, -.270,51.665, -.235,51.675, -.200,51.665, -.170,51.685,
@@ -678,10 +689,11 @@ function render(){const n=route(),p=pages[n];let h=n=='Overview'?overview():`<h1
  if(n=='Countries')h+=countriesHTML();
  if(n=='London')h+=londonHTML();
  if(n=='Food Market')h+=foodMarketHTML();
+ if(n=='Restaurant')h+=restaurantHTML();
  if(p)for(let i=0;i<p.length;i+=2)h+=`<h2>${p[i]}</h2><div class="card">${group(p[i],p[i+1])}</div>`;
  if(n=='Settings')h+='<h2>Accent colour</h2><div class="card">'+['r','g','b'].map((c,i)=>`<label>${['Red','Green','Blue'][i]}<input type="range" max="255" data-c="${c}" value="${getComputedStyle(document.documentElement).getPropertyValue('--'+c).trim()}"></label>`).join('')+'</div>';
  $('view').innerHTML=`<div class="${rollNext?'screen':''}">${h}</div>`;
- let at=0;$('drawer').innerHTML=Object.entries({You:['Overview','Profile','Finance','Assets'],Business:['My Business','Markets','Food Market'],World:['World','Countries','London','News'],System:['Editor Mode','Settings']}).map(([g,l])=>`<h3>${g}</h3>`+l.map((k,i)=>`<a style="--d:${(12-at++)*18}ms${i?'':';grid-column:1'}" href="#${k.replace(/ /g,'-')}" ${k==n?'aria-current="page"':''}>${icon(k)}${k}</a>`).join('')).join('');after(n)}
+ let at=0;$('drawer').innerHTML=Object.entries({You:['Overview','Profile','Finance','Assets'],Business:['My Business','Markets','Restaurant','Food Market'],World:['World','Countries','London','News'],System:['Editor Mode','Settings']}).map(([g,l])=>`<h3>${g}</h3>`+l.map((k,i)=>`<a style="--d:${(12-at++)*18}ms${i?'':';grid-column:1'}" href="#${k.replace(/ /g,'-')}" ${k==n?'aria-current="page"':''}>${icon(k)}${k}</a>`).join('')).join('');after(n)}
 function toggle(what){const d=what=='drawer',f=what=='fab',t=what=='time',s=what=='sheet';$('time').classList.toggle('on',t);$('time').setAttribute('aria-expanded',t);
  $('drawer').classList.toggle('on',d);$('menu').classList.toggle('on',d);$('menu').setAttribute('aria-expanded',d);document.body.classList.toggle('nav',d);$('sheet').classList.toggle('on',s);$('fab').classList.toggle('on',f);$('fab').setAttribute('aria-expanded',f);$('scrim').classList.toggle('on',!!what);
  document.querySelectorAll('.act').forEach(a=>a.classList.toggle('on',a.classList.contains('r')?f:t))}
@@ -717,6 +729,7 @@ function after(n){const s=$('view').firstElementChild,big=s.querySelector('.big'
  if(n=='Countries'){initLiveCountry();return;}
  if(n=='London')return;
  if(n=='Food Market'){bindFoodMarket();return;}
+ if(n=='Restaurant'){bindRestaurant();return;}
  if(n=='Settings'){s.insertAdjacentHTML('beforeend',`<h2>Layout</h2><div class="card"><button class="row" id="two" aria-pressed="${two}"><span>Two cards per row</span><span>${two?'On':'Off'}</span></button></div>`);return}
  if(!two)return;s.classList.add('grid');
  s.querySelectorAll(':scope>h2').forEach((h,i)=>{const c=h.nextElementSibling,k=n+h.textContent;c.prepend(h);c.classList.add('tile');c.classList.toggle('full',opened.has(k));c.dataset.k=k;c.style.viewTransitionName='t'+i;h.tabIndex=0;h.role='button';h.ariaExpanded=opened.has(k)})}
